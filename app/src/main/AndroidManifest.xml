@@ -5,7 +5,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Required for all foreground services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Required when foreground service uses microphone (API 34+) -->
+    <!-- TriggerEngineService: accelerometer monitor (specialUse, Android 14+) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- RecordingService: microphone usage (Android 14+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Notification permission (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -17,6 +19,11 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.AndGesture"
         android:icon="@mipmap/ic_launcher">
+
+        <!-- Android 14+: justification required for specialUse foreground service type -->
+        <property
+            android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+            android:value="Monitors accelerometer to detect tap rhythm patterns and trigger audio recording" />
 
         <activity
             android:name=".ui.MainActivity"
@@ -32,12 +39,13 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
 
-        <!-- TriggerEngineService: accelerometer only, no mic type needed -->
+        <!-- TriggerEngineService: accelerometer tap detection (specialUse = no standard type fits) -->
         <service
             android:name=".service.TriggerEngineService"
+            android:foregroundServiceType="specialUse"
             android:exported="false" />
 
-        <!-- RecordingService: requires microphone foreground type -->
+        <!-- RecordingService: microphone recording -->
         <service
             android:name=".service.RecordingService"
             android:foregroundServiceType="microphone"
